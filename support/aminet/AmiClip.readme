@@ -26,7 +26,8 @@ WHAT IT DOES
     underlined.
   - Works on native screens and on graphics cards, up to truecolour.
   - Pastes into everything that takes keys.
-  - Saves a part of the screen, a window or the screen as an IFF picture.
+  - Saves a part of the screen, a window or the screen as an IFF picture;
+    a hotkey saves the whole screen.
   - Keys, mouse button and hotkeys can be chosen in a window.
   - Localised through locale.library (translation template included).
 

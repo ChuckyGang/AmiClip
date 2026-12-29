@@ -28,9 +28,10 @@ BOOL quit;
 
 #define EVT_PASTE 1
 #define EVT_POP   2
+#define EVT_SHOT  3
 
 static struct MsgPort *port;
-static CxObj *broker, *hot[2];
+static CxObj *broker, *hot[3];
 static LONG  opt_pri;
 static BOOL  opt_popup = TRUE;
 
@@ -67,9 +68,10 @@ BOOL hotkeys_set(void)
 {
     LONG i;
     BOOL ok = TRUE;
-    for (i = 0; i < 2; i++) if (hot[i]) { DeleteCxObjAll(hot[i]); hot[i] = NULL; }
+    for (i = 0; i < 3; i++) if (hot[i]) { DeleteCxObjAll(hot[i]); hot[i] = NULL; }
     if (prefs.pastekey[0]) { if ((hot[0] = hotkey(prefs.pastekey, EVT_PASTE)) != NULL) AttachCxObj(broker, hot[0]); else ok = FALSE; }
     if (prefs.popkey[0])   { if ((hot[1] = hotkey(prefs.popkey, EVT_POP)) != NULL)     AttachCxObj(broker, hot[1]); else ok = FALSE; }
+    if (prefs.shotkey[0])  { if ((hot[2] = hotkey(prefs.shotkey, EVT_SHOT)) != NULL)   AttachCxObj(broker, hot[2]); else ok = FALSE; }
     return ok;
 }
 
@@ -113,6 +115,7 @@ static void cx_messages(void)
         if (type == CXM_IEVENT) {
             if (id == EVT_PASTE) paste_start();
             else if (id == EVT_POP) gui_open();
+            else if (id == EVT_SHOT) screenshot();
         } else if (type == CXM_COMMAND) switch (id) {
             case CXCMD_DISABLE:   ActivateCxObj(broker, FALSE); break;
             case CXCMD_ENABLE:    ActivateCxObj(broker, TRUE); break;

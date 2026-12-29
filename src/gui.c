@@ -8,13 +8,13 @@
 
 struct Library *AslBase;
 
-enum { G_QUAL = 1, G_BUT = 20, G_DRAWER = 30, G_PICK, G_ASK, G_PASTE, G_SPEED, G_POP,
+enum { G_QUAL = 1, G_BUT = 20, G_DRAWER = 30, G_PICK, G_ASK, G_PASTE, G_SPEED, G_POP, G_SHOT,
        G_STATUS, G_SAVE, G_USE, G_CANCEL, G_QUIT };
 
 static struct Window *win;
 static struct Screen *scr;
 static APTR vi;
-static struct Gadget *glist, *gq[MODE_COUNT][Q_COUNT], *gbut[MODE_COUNT], *gdrawer, *gask, *gpaste, *gspeed, *gpop, *gstat;
+static struct Gadget *glist, *gq[MODE_COUNT][Q_COUNT], *gbut[MODE_COUNT], *gdrawer, *gask, *gpaste, *gspeed, *gpop, *gshot, *gstat;
 static struct Menu *menu;
 static struct TextAttr *font;
 static struct TextAttr topaz = { (STRPTR)"topaz.font", 8, 0, FPF_ROMFONT };
@@ -61,7 +61,7 @@ static BOOL layout(LONG bl, LONG bt, LONG *w, LONG *h)
     struct Gadget *g;
 
     lw = max2(fw(GS(MSG_L_TEXT)), fw(GS(MSG_L_PICTURE)));
-    lw = max2(lw, max2(fw(GS(MSG_L_DRAWER)), max2(fw(GS(MSG_L_PASTE)), fw(GS(MSG_L_POP))))) + gap;
+    lw = max2(lw, max2(fw(GS(MSG_L_DRAWER)), max2(fw(GS(MSG_L_PASTE)), max2(fw(GS(MSG_L_POP)), fw(GS(MSG_L_SHOT)))))) + gap;
     for (i = 0; i < Q_COUNT; i++) cw = max2(cw, fw(GS(qmsg[i])));
     cw += gap;
     for (bw = 0, i = 0; i < 3; i++) bw = max2(bw, fw(lbut[i]));
@@ -107,6 +107,9 @@ static BOOL layout(LONG bl, LONG bt, LONG *w, LONG *h)
     y += gh + 3;
     g = gpop = mk(g, STRING_KIND, GS(MSG_L_POP), G_POP, PLACETEXT_LEFT, x + lw, y, i, gh,
                   GTST_String, (ULONG)ed.popkey, GTST_MaxChars, sizeof(ed.popkey) - 1);
+    y += gh + 3;
+    g = gshot = mk(g, STRING_KIND, GS(MSG_L_SHOT), G_SHOT, PLACETEXT_LEFT, x + lw, y, i, gh,
+                   GTST_String, (ULONG)ed.shotkey, GTST_MaxChars, sizeof(ed.shotkey) - 1);
     y += gh + 7;
     g = gstat = mk(g, TEXT_KIND, NULL, G_STATUS, 0, x, y, total, fh + 4, GTTX_Text, (ULONG)status, GTTX_Border, TRUE);
     y += fh + 4 + 6;
@@ -250,7 +253,9 @@ static BOOL take(BOOL permanent)
     str_copy(ed.drawer, str(gdrawer), sizeof(ed.drawer));
     str_copy(ed.pastekey, str(gpaste), sizeof(ed.pastekey));
     str_copy(ed.popkey, str(gpop), sizeof(ed.popkey));
-    if ((ed.pastekey[0] && !hotkey_ok(ed.pastekey)) || (ed.popkey[0] && !hotkey_ok(ed.popkey))) { gui_error(GS(MSG_ERR_HOTKEY)); return FALSE; }
+    str_copy(ed.shotkey, str(gshot), sizeof(ed.shotkey));
+    if ((ed.pastekey[0] && !hotkey_ok(ed.pastekey)) || (ed.popkey[0] && !hotkey_ok(ed.popkey)) ||
+        (ed.shotkey[0] && !hotkey_ok(ed.shotkey))) { gui_error(GS(MSG_ERR_HOTKEY)); return FALSE; }
     Forbid();                                    /* input_action reads them */
     prefs = ed;
     Permit();

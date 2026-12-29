@@ -53,7 +53,7 @@ enum { MODE_TEXT, MODE_PICTURE, MODE_COUNT };
 typedef struct {
     UBYTE qual[MODE_COUNT];                      /* Q_... */
     UBYTE button[MODE_COUNT];                    /* BUT_... */
-    char  pastekey[64], popkey[64];              /* commodities descriptions */
+    char  pastekey[64], popkey[64], shotkey[64]; /* commodities descriptions */
     UBYTE speed;                                 /* 0 fast, 1 normal, 2 slow */
     UBYTE ask;                                   /* ask for a file name */
     char  drawer[256];
@@ -79,6 +79,7 @@ void input_action(void);                         /* the commodities custom funct
 
 /* ---- drag.c ------------------------------------------------------------ */
 void drag_signal(void);
+void screenshot(void);                           /* the front screen, to a file */
 BOOL screen_valid(struct Screen *s);             /* call in Forbid() */
 
 /* ---- grab.c: a copy of a part of a screen ------------------------------- */

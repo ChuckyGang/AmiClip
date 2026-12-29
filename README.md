@@ -15,10 +15,11 @@ AmiClip is a commodity: it runs in the background.
 | **Copy text** | hold **Ctrl** and drag a frame around the text with the left mouse button |
 | **Copy a word** | **Ctrl**-click it |
 | **Copy a whole text field** | **Ctrl**-click the field; you also get the part that does not fit in it |
-| **Paste** | **Ctrl Alt V** types the clipboard into the active window. The same keys again stop it |
-| **Save a picture** | hold **Ctrl Alt** and drag a frame. The part of the screen is saved as an IFF ILBM file |
-| **Save a whole window** | **Ctrl Alt**-click it; on the bare screen you get the whole screen |
-| **Settings** | **Ctrl Alt C**, or start AmiClip again, or use Exchange |
+| **Paste** | **Ctrl Shift V** types the clipboard into the active window. The same keys again stop it |
+| **Save a picture** | hold **Ctrl Shift** and drag a frame. The part of the screen is saved as an IFF ILBM file |
+| **Save a whole window** | **Ctrl Shift**-click it; on the bare screen you get the whole screen |
+| **Save the whole screen** | **Ctrl Shift S**: the front screen, also when it has no free place to click |
+| **Settings** | **Ctrl Shift C**, or start AmiClip again, or use Exchange |
 
 **Esc** or another mouse button cancels a frame. The screen flashes when no text was
 found; the clipboard is left alone then.
@@ -29,10 +30,14 @@ Shell's or an editor's own paste, and AmiClip can paste what they copied.
 ## Settings
 
 Which keys to hold and which mouse button to use, for text and for pictures. The
-drawer for pictures, and whether to ask for a file name. The paste key and the
-window key are written the way Commodities want it, like `control alt v` or
+drawer for pictures, and whether to ask for a file name. The paste, window and
+screenshot keys are written the way Commodities want it, like `control shift v` or
 `lcommand f5`; leave one empty to have none. **Speed**: choose a slower one when a
 program loses characters, for example a terminal.
+
+In Amiberry, keys with both Ctrl and Alt do not reach the Amiga unless you turn off
+*Ctrl+Alt releases capture* on its Miscellaneous page. A Linux desktop may also keep
+Alt with a mouse button for itself.
 
 **Save** keeps the settings, **Use** is until the next reset, **Quit** ends AmiClip.
 
@@ -61,8 +66,8 @@ It cannot read
 In some fonts two characters are the same picture, like I and l. AmiClip then
 chooses by the letters next to it, which can be wrong.
 
-A 68000 at 7 MHz needs a second or two for a line, and about 20 seconds for a full
-window.
+A 68000 at 7 MHz needs a second or two for a line, about 20 seconds for a window full
+of text, and a minute or more for a window full of gadgets.
 
 ## Requirements
 

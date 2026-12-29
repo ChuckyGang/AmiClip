@@ -634,6 +634,8 @@ done:
     return out;
 }
 
+#define OTHER_FONTS (10 * 50)                    /* ticks */
+
 char *recog(Image *im, struct TextFont **font, LONG nfonts, ULONG *len, LONG *err)
 {
     Work k;
@@ -656,9 +658,17 @@ char *recog(Image *im, struct TextFont **font, LONG nfonts, ULONG *len, LONG *er
          * the end of the table, for bold.  Stop when all is explained. */
         LONG own = nfonts < 2 ? nfonts : 2, step;
         BOOL ok = TRUE, all = FALSE;
+        struct DateStamp d0, d;
         k.nf = nfonts + own;
         for (step = 0; ok && !all && step < own + 2 + nfonts - own; step++) {
             LONG from, to;
+            /* Borders and arrows are never explained.  With text found, do not
+             * try a memory full of other fonts on them for minutes. */
+            if (step == own + 2) DateStamp(&d0);
+            else if (step > own + 2 && k.nm) {
+                DateStamp(&d);
+                if ((d.ds_Days - d0.ds_Days) * 1440 * 3000 + (d.ds_Minute - d0.ds_Minute) * 3000 + d.ds_Tick - d0.ds_Tick > OTHER_FONTS) break;
+            }
             if (step < own) { from = step; to = step + 1; k.f[from] = font_make(font[from], 0); }
             else if (step == own) { from = 0; to = own; }                  /* again, and thoroughly */
             else if (step == own + 1) {

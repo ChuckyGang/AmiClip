@@ -6,16 +6,17 @@ Prefs prefs;
 #define NAME "AmiClip.prefs"
 
 static const char *const keys[] = {
-    "TEXTQUAL", "TEXTBUTTON", "PICQUAL", "PICBUTTON", "PASTEKEY", "POPKEY", "SPEED", "ASK", "DRAWER"
+    "TEXTQUAL", "TEXTBUTTON", "PICQUAL", "PICBUTTON", "PASTEKEY", "POPKEY", "SPEED", "ASK", "DRAWER", "SHOTKEY"
 };
 
 static void defaults(Prefs *p)
 {
     memset(p, 0, sizeof(*p));
     p->qual[MODE_TEXT] = Q_CTRL;
-    p->qual[MODE_PICTURE] = Q_CTRL | Q_ALT;
-    str_copy(p->pastekey, "control alt v", sizeof(p->pastekey));
-    str_copy(p->popkey, "control alt c", sizeof(p->popkey));
+    p->qual[MODE_PICTURE] = Q_CTRL | Q_SHIFT;
+    str_copy(p->pastekey, "control shift v", sizeof(p->pastekey));
+    str_copy(p->popkey, "control shift c", sizeof(p->popkey));
+    str_copy(p->shotkey, "control shift s", sizeof(p->shotkey));
     p->speed = 0;
     p->ask = 1;
     str_copy(p->drawer, "RAM:", sizeof(p->drawer));
@@ -47,12 +48,13 @@ void prefs_load(void)
         case 6: p->speed = (UBYTE)num(b + i, 2, p->speed); break;
         case 7: p->ask = (UBYTE)num(b + i, 1, p->ask); break;
         case 8: str_copy(p->drawer, b + i, sizeof(p->drawer)); break;
+        case 9: str_copy(p->shotkey, b + i, sizeof(p->shotkey)); break;
         }
     }
     Close(f);
     /* never take the bare mouse button away */
     if (!p->qual[0] && p->button[0] != BUT_MIDDLE) p->qual[0] = Q_CTRL;
-    if (!p->qual[1] && p->button[1] != BUT_MIDDLE) p->qual[1] = Q_CTRL | Q_ALT;
+    if (!p->qual[1] && p->button[1] != BUT_MIDDLE) p->qual[1] = Q_CTRL | Q_SHIFT;
 }
 
 static BOOL write_to(const char *path, const Prefs *p)
@@ -62,9 +64,9 @@ static BOOL write_to(const char *path, const Prefs *p)
     BOOL ok;
     LONG n;
     if (!f) return FALSE;
-    AD_SNPRINTF(b, "TEXTQUAL=%lu\nTEXTBUTTON=%lu\nPICQUAL=%lu\nPICBUTTON=%lu\nPASTEKEY=%s\nPOPKEY=%s\nSPEED=%lu\nASK=%lu\nDRAWER=%s\n",
+    AD_SNPRINTF(b, "TEXTQUAL=%lu\nTEXTBUTTON=%lu\nPICQUAL=%lu\nPICBUTTON=%lu\nPASTEKEY=%s\nPOPKEY=%s\nSPEED=%lu\nASK=%lu\nDRAWER=%s\nSHOTKEY=%s\n",
                 (ULONG)p->qual[0], (ULONG)p->button[0], (ULONG)p->qual[1], (ULONG)p->button[1],
-                p->pastekey, p->popkey, (ULONG)p->speed, (ULONG)p->ask, p->drawer);
+                p->pastekey, p->popkey, (ULONG)p->speed, (ULONG)p->ask, p->drawer, p->shotkey);
     n = (LONG)strlen(b);
     ok = Write(f, b, n) == n;
     if (!Close(f)) ok = FALSE;

@@ -140,7 +140,7 @@ MSG_ERR_SAME
 Text and picture need different keys\nor different mouse buttons.
 ;
 MSG_ERR_HOTKEY
-A hotkey is not valid.\nExample: control alt v
+A hotkey is not valid.\nExample: control shift v
 ;
 MSG_ERR_PREFS
 The settings could not be saved.
@@ -163,3 +163,8 @@ MSG_EXISTS
 ;
 MSG_EXISTS_GADS
 Replace|Choose another name
+;
+; settings window: the hotkey that saves the whole screen
+MSG_L_SHOT
+Screenshot key
+;

@@ -204,7 +204,7 @@ static void suite(void)
     { static char p[] = "P\xe5sted: ~/#?@\\{}\"' 100%";
       clip(TRUE, p, 0); sbuf[0] = 0; si.BufferPos = si.DispPos = 0; RefreshGList(&sg, win, NULL, 1);
       ActivateGadget(&sg, win, NULL); Delay(10);
-      event(IECLASS_RAWKEY, 0x34, IEQUALIFIER_CONTROL | IEQUALIFIER_LALT); event(IECLASS_RAWKEY, 0x34 | 0x80, 0); Delay(100);
+      event(IECLASS_RAWKEY, 0x34, IEQUALIFIER_CONTROL | IEQUALIFIER_LSHIFT); event(IECLASS_RAWKEY, 0x34 | 0x80, 0); Delay(100);
       if (!strcmp((char *)sbuf, p)) { good++; say("ok    paste\n"); } else { bad++; say("FAIL  paste: [%s]\n", sbuf); }
       event(IECLASS_RAWKEY, 0x44, 0); Delay(5); }
     RemoveGadget(win, &sg);
@@ -219,8 +219,9 @@ static void suite(void)
 
     /* pictures: compared on the PC */
     for (i = 0; i < 8; i++) { SetAPen(win->RPort, i); RectFill(win->RPort, 300 + i * 20, 60, 319 + i * 20, 90); }
-    drag_to(13, 13, 500, 101, IEQUALIFIER_CONTROL | IEQUALIFIER_LALT); Delay(150);
-    drag_to(100, 60, 100, 60, IEQUALIFIER_CONTROL | IEQUALIFIER_LALT); Delay(200);
+    drag_to(13, 13, 500, 101, IEQUALIFIER_CONTROL | IEQUALIFIER_LSHIFT); Delay(150);
+    drag_to(100, 60, 100, 60, IEQUALIFIER_CONTROL | IEQUALIFIER_LSHIFT); Delay(200);
+    event(IECLASS_RAWKEY, 0x21, IEQUALIFIER_CONTROL | IEQUALIFIER_LSHIFT); event(IECLASS_RAWKEY, 0xa1, 0); Delay(400);   /* the screen */
 }
 
 int main(void)
@@ -269,7 +270,7 @@ int main(void)
         LONG i;
         for (i = 0; i < 2; i++) {                /* Return takes the name; the second time the pointer closes it */
             struct Window *w, *mine = win;
-            drag_to(100, 60, 200, 80, IEQUALIFIER_CONTROL | IEQUALIFIER_LALT); Delay(250);
+            drag_to(100, 60, 200, 80, IEQUALIFIER_CONTROL | IEQUALIFIER_LSHIFT); Delay(250);
             for (w = scr->FirstWindow; w; w = w->NextWindow) if (w->Title && !strncmp_((char *)w->Title, "Save picture", 12)) break;
             if (!w) { say("FAIL  no requester\n"); bad++; break; }
             if (!i) { event(IECLASS_RAWKEY, 0x44, 0); event(IECLASS_RAWKEY, 0xc4, 0); Delay(50);
@@ -283,7 +284,7 @@ int main(void)
         LONG i;
         for (i = 0; i < 2; i++) {
             struct Window *w, *mine = win;
-            if (!i) { event(IECLASS_RAWKEY, 0x33, IEQUALIFIER_CONTROL | IEQUALIFIER_LALT); event(IECLASS_RAWKEY, 0xb3, 0); }
+            if (!i) { event(IECLASS_RAWKEY, 0x33, IEQUALIFIER_CONTROL | IEQUALIFIER_LSHIFT); event(IECLASS_RAWKEY, 0xb3, 0); }
             else Execute((STRPTR)"T9:prog/AmiClip", 0, Output());      /* started again: shows the window */
             Delay(150);
             for (w = scr->FirstWindow; w; w = w->NextWindow) if (w->Title && !strncmp_((char *)w->Title, "AmiClip", 7)) break;
@@ -294,18 +295,21 @@ int main(void)
             for (w = scr->FirstWindow; w; w = w->NextWindow) if (w->Title && !strncmp_((char *)w->Title, "AmiClip", 7)) break;
             if (w) { say("FAIL  window %ld still there\n", i); bad++; } else { good++; say("ok    %s\n", i ? "Quit" : "Save"); }
         }
-    } else if (arg[1] && *(char *)arg[1] == 'S') {      /* AmiClip photographs its own window */
-        struct Window *w = NULL; LONG i;
-        event(IECLASS_RAWKEY, 0x33, IEQUALIFIER_CONTROL | IEQUALIFIER_LALT); event(IECLASS_RAWKEY, 0xb3, 0); Delay(150);
-        for (i = 0; i < 2; i++) {
-            for (w = scr->FirstWindow; w; w = w->NextWindow) if (w->Title && !strncmp_((char *)w->Title, "AmiClip", 7)) break;
-            if (!w) { say("FAIL  no settings window\n"); bad++; break; }
-            say("window %ld,%ld %ldx%ld\n", (LONG)w->LeftEdge, (LONG)w->TopEdge, (LONG)w->Width, (LONG)w->Height);
-            { struct Window *mine = win; win = w; drag_to(w->Width / 2, 4, w->Width / 2, 4, IEQUALIFIER_CONTROL | IEQUALIFIER_LALT); Delay(200);
-              if (!i) drag_to(2, 12, w->Width - 3, w->Height - 3, IEQUALIFIER_CONTROL);        /* and reads its own text */
-              win = mine; Delay(200); }
+    } else if (arg[1] && *(char *)arg[1] == 'S') {      /* AmiClip photographs and reads its own window */
+        struct Window *w; static char got[1500]; struct DateStamp d0, d1; LONG n = 0;
+        event(IECLASS_RAWKEY, 0x33, IEQUALIFIER_CONTROL | IEQUALIFIER_LSHIFT); event(IECLASS_RAWKEY, 0xb3, 0); Delay(150);
+        for (w = scr->FirstWindow; w; w = w->NextWindow) if (w->Title && !strncmp_((char *)w->Title, "AmiClip", 7)) break;
+        if (!w) { say("FAIL  no settings window\n"); bad++; }
+        else {
+            struct Window *mine = win;
+            win = w; drag_to(w->Width / 2, 4, w->Width / 2, 4, IEQUALIFIER_CONTROL | IEQUALIFIER_LSHIFT); Delay(500);
+            clip(TRUE, "-none-", 0); DateStamp(&d0);
+            drag_to(2, 12, w->Width - 3, w->Height - 3, IEQUALIFIER_CONTROL); win = mine;
+            do { Delay(100); clip(FALSE, got, sizeof(got)); } while (!strcmp(got, "-none-") && ++n < 60);
+            DateStamp(&d1);
+            if (n < 60) good++; else bad++;
+            say("%s  own window, %ld ms\n[%s]\n", n < 60 ? "ok  " : "FAIL", ((d1.ds_Minute - d0.ds_Minute) * 3000 + d1.ds_Tick - d0.ds_Tick) * 20, got);
         }
-        { static char got[1500]; clip(FALSE, got, sizeof(got)); say("[%s]\n", got); }
     } else if (arg[1]) storm(*(char *)arg[1]); else suite();
     say("== %ld ok, %ld failed\n", good, bad);
     CloseWindow(win); if (depth) CloseScreen(scr); else UnlockPubScreen(NULL, scr);

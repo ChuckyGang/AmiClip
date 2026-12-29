@@ -356,6 +356,22 @@ static void do_picture(struct Screen *s, LONG x0, LONG y0, LONG x1, LONG y1, BOO
     snap_free(sn);
 }
 
+void screenshot(void)
+{
+    struct Screen *s;
+    LONG w = 0, h = 0;
+    Forbid();
+    if (drag.state != ST_IDLE) s = NULL;         /* the frame would be in the picture */
+    else {
+        drag.busy = TRUE;
+        s = IntuitionBase->FirstScreen;
+        if (s) { w = s->Width; h = s->Height; }
+    }
+    Permit();
+    if (s) do_picture(s, 0, 0, w - 1, h - 1, FALSE);
+    if (drag.state == ST_IDLE) drag.busy = FALSE;
+}
+
 /* ---- called when input.c has news ---------------------------------------- */
 void drag_signal(void)
 {
