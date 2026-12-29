@@ -6,6 +6,8 @@ into any program you can type in.
 
 https://github.com/ChuckyGang/AmiClip
 
+Download: [latest build](https://github.com/ChuckyGang/AmiClip/releases/tag/proto) (LHA, program and icon)
+
 ## Using it
 
 AmiClip is a commodity: it runs in the background.
