@@ -1,0 +1,58 @@
+Short:        Copy text from any window, paste anywhere
+Author:       John Hertell (direction), Claude Code (programming)
+Uploader:     chucky@thegang.nu (John Hertell)
+Type:         util/cdity
+Version:      @VERSION@
+Architecture: m68k-amigaos >= 2.0.4
+Distribution: Aminet
+
+AmiClip copies text from any window, also from those that have no copy
+function: requesters, About windows, old programs.  Hold Ctrl, drag a frame
+around the text, and it is in the clipboard.  A hotkey types the clipboard
+into any program.
+
+
+HOW IT WAS MADE
+
+ The code was written by an AI, Claude Code from Anthropic.  The idea and
+ the decisions are John Hertell's.  The source is open, see the address
+ below.
+
+
+WHAT IT DOES
+
+  - Copies text with the mouse: a frame, a word, or a whole text field.
+  - Reads every bitmap font in memory, proportional ones too, also bold and
+    underlined.
+  - Works on native screens and on graphics cards, up to truecolour.
+  - Pastes into everything that takes keys.
+  - Saves a part of the screen, a window or the screen as an IFF picture.
+  - Keys, mouse button and hotkeys can be chosen in a window.
+  - Localised through locale.library (translation template included).
+
+
+REQUIREMENTS
+
+ AmigaOS 2.04 or later.  For hi- and truecolour screens Picasso96 or
+ CyberGraphX.
+
+
+INSTALLATION
+
+ Copy AmiClip and its icon to any drawer, or to WBStartup with the tooltype
+ CX_POPUP=NO.
+
+
+SOURCE AND BUG REPORTS
+
+ https://github.com/ChuckyGang/AmiClip
+
+
+HISTORY
+
+ 0.1  First version.
+
+
+LICENCE
+
+ See the file LICENSE in the archive.

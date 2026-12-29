@@ -1,0 +1,165 @@
+; AmiClip.cd - every text of the program. Append new messages at the END:
+; installed catalogs refer to them by position. See README.txt.
+#language english
+#version 1
+;
+MSG_CX_DESCR
+Copies text and pictures from any window
+;
+;--------------------------------------------------------------------------
+; Settings window. The five keys are column titles: keep them short.
+;--------------------------------------------------------------------------
+MSG_Q_CTRL
+Ctrl
+;
+MSG_Q_SHIFT
+Shift
+;
+MSG_Q_ALT
+Alt
+;
+MSG_Q_LAMIGA
+L.Amiga
+;
+MSG_Q_RAMIGA
+R.Amiga
+;
+MSG_H_BUTTON
+Mouse button
+;
+MSG_B_LEFT
+Left
+;
+MSG_B_MIDDLE
+Middle
+;
+MSG_B_RIGHT
+Right
+;
+MSG_L_TEXT
+Copy text
+;
+MSG_L_PICTURE
+Save picture
+;
+MSG_L_DRAWER
+Pictures in
+;
+MSG_L_ASK
+Ask for a file name
+;
+MSG_L_PASTE
+Paste key
+;
+MSG_L_SPEED
+Speed
+;
+MSG_SP_FAST
+Fast
+;
+MSG_SP_NORMAL
+Normal
+;
+MSG_SP_SLOW
+Slow
+;
+MSG_L_POP
+Window key
+;
+MSG_SAVE
+Save
+;
+MSG_USE
+Use
+;
+MSG_CANCEL
+Cancel
+;
+MSG_QUIT
+Quit
+;
+MSG_OK
+OK
+;
+MSG_M_PROJECT
+Project
+;
+MSG_M_ABOUT
+About...
+;
+MSG_M_HIDE
+Hide
+;
+MSG_M_QUIT
+Quit
+;
+; %s: name and version, date of the build, address
+MSG_ABOUT
+%s\nBuilt %s\n\nCopies text and pictures from any window.\n\nJohn Hertell (direction), Claude Code (programming)\n%s
+;
+;--------------------------------------------------------------------------
+; Status line. One line, not much longer than the English.
+;--------------------------------------------------------------------------
+MSG_ST_READY
+Hold the keys and drag a frame, or click.
+;
+; %lu: characters, %s: how the text begins
+MSG_ST_COPIED
+%lu characters copied: %s
+;
+MSG_ST_NOTEXT
+No text found there.
+;
+MSG_ST_EMPTY
+There is no text in the clipboard.
+;
+MSG_ST_CLIPFAIL
+The clipboard could not be written.
+;
+; %s: file
+MSG_ST_SAVED
+Saved: %s
+;
+;--------------------------------------------------------------------------
+; Errors
+;--------------------------------------------------------------------------
+MSG_ERR_MEMORY
+Not enough memory.
+;
+MSG_ERR_NOCYBER
+This screen can only be read with cybergraphics.library.
+;
+; %s: file, reason
+MSG_ERR_SAVE
+Cannot save the picture\n%s\n\n%s
+;
+MSG_ERR_NOQUAL
+Choose at least one key to hold down.\nOnly the middle mouse button works without.
+;
+MSG_ERR_SAME
+Text and picture need different keys\nor different mouse buttons.
+;
+MSG_ERR_HOTKEY
+A hotkey is not valid.\nExample: control alt v
+;
+MSG_ERR_PREFS
+The settings could not be saved.
+;
+MSG_ERR_ASL
+Cannot open asl.library.
+;
+MSG_ERR_LONG
+The file name is too long.
+;
+MSG_ASL_PICTURE
+Save picture as
+;
+MSG_ASL_DRAWER
+Drawer for pictures
+;
+; %s: file
+MSG_EXISTS
+%s\nexists already.
+;
+MSG_EXISTS_GADS
+Replace|Choose another name
