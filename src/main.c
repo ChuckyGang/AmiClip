@@ -54,10 +54,21 @@ BOOL hotkey_ok(const char *s)
     return *s && ParseIX((STRPTR)s, &ix) == 0;
 }
 
+/* A key that repeats, Caps Lock or a mouse button must not let the hotkey
+ * through to the program: a console shows Ctrl V as an inverted V. */
+#define ANY_QUAL (IEQUALIFIER_REPEAT | IEQUALIFIER_CAPSLOCK | IEQUALIFIER_LEFTBUTTON | IEQUALIFIER_RBUTTON | IEQUALIFIER_MIDBUTTON)
+
 static CxObj *hotkey(const char *descr, ULONG id)
 {
     CxObj *f = CxFilter((STRPTR)descr);
+    IX ix;
     if (!f) return NULL;
+    memset(&ix, 0, sizeof(ix));
+    ix.ix_Version = IX_VERSION;
+    if (!ParseIX((STRPTR)descr, &ix)) {
+        ix.ix_QualMask &= (UWORD)~(ANY_QUAL & ~ix.ix_Qualifier);      /* unless it is asked for */
+        SetFilterIX(f, &ix);
+    }
     AttachCxObj(f, CxSender(port, id));
     AttachCxObj(f, CxTranslate(NULL));
     if (CxObjError(f)) { DeleteCxObjAll(f); return NULL; }
@@ -111,7 +122,10 @@ static void cx_messages(void)
     while ((m = (CxMsg *)GetMsg(port)) != NULL) {
         ULONG type = CxMsgType(m);
         LONG id = CxMsgID(m);
+        struct InputEvent *ie = type == CXM_IEVENT ? (struct InputEvent *)CxMsgData(m) : NULL;
+        BOOL again = ie && (ie->ie_Qualifier & IEQUALIFIER_REPEAT);
         ReplyMsg((struct Message *)m);
+        if (again) continue;                     /* still held down */
         if (type == CXM_IEVENT) {
             if (id == EVT_PASTE) paste_start();
             else if (id == EVT_POP) gui_open();
@@ -161,10 +175,12 @@ static void run(void)
                 got = pasting ? SetSignal(0, mask) & mask : Wait(mask);
                 if (got & SIGBREAKF_CTRL_C) quit = TRUE;
                 if (got & drag.sig) drag_signal();
+                if (drag.paste) { drag.paste = FALSE; paste_start(); }
                 cx_messages();
                 gui_events();
                 paste_step();
             }
+            if (pasting) paste_start();          /* this stops it */
         }
         ActivateCxObj(broker, FALSE);
         gui_close();

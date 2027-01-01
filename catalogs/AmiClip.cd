@@ -137,7 +137,7 @@ MSG_ERR_NOQUAL
 Choose at least one key to hold down.\nOnly the middle mouse button works without.
 ;
 MSG_ERR_SAME
-Text and picture need different keys\nor different mouse buttons.
+Text, picture and paste need different keys\nor different mouse buttons.
 ;
 MSG_ERR_HOTKEY
 A hotkey is not valid.\nExample: control shift v
@@ -167,4 +167,12 @@ Replace|Choose another name
 ; settings window: the hotkey that saves the whole screen
 MSG_L_SHOT
 Screenshot key
+;
+; settings window, in the table with the mouse buttons: a click that pastes
+MSG_L_PASTEBUT
+Paste
+;
+; settings window: no mouse button for paste
+MSG_B_OFF
+Off
 ;

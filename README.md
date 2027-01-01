@@ -14,14 +14,17 @@ AmiClip is a commodity: it runs in the background.
 
 | | |
 |---|---|
-| **Copy text** | hold **Ctrl** and drag a frame around the text with the left mouse button |
-| **Copy a word** | **Ctrl**-click it |
+| **Copy text** | hold **Ctrl** and drag a frame around the text with the left mouse button. It need not cover the lines completely: what was read lights up for a moment |
+| **Copy a word** | **Ctrl**-click it; the word lights up for a moment |
 | **Copy a whole text field** | **Ctrl**-click the field; you also get the part that does not fit in it |
-| **Paste** | **Ctrl Shift V** types the clipboard into the active window. The same keys again stop it |
+| **Paste** | **Ctrl Shift V** or a **Ctrl**-click with the **right** mouse button types the clipboard into the active window. The same again stops it |
 | **Save a picture** | hold **Ctrl Shift** and drag a frame. The part of the screen is saved as an IFF ILBM file |
 | **Save a whole window** | **Ctrl Shift**-click it; on the bare screen you get the whole screen |
 | **Save the whole screen** | **Ctrl Shift S**: the front screen, also when it has no free place to click |
 | **Settings** | **Ctrl Shift C**, or start AmiClip again, or use Exchange |
+
+The pointer can be anywhere for a paste with the mouse: the text goes to the active
+window, not to the one under it.
 
 **Esc** or another mouse button cancels a frame. The screen flashes when no text was
 found; the clipboard is left alone then.
@@ -31,7 +34,8 @@ Shell's or an editor's own paste, and AmiClip can paste what they copied.
 
 ## Settings
 
-Which keys to hold and which mouse button to use, for text and for pictures. The
+Which keys to hold and which mouse button to use, for text, for pictures and for
+paste. Set the button for paste to **Off** if you do not want one. The
 drawer for pictures, and whether to ask for a file name. The paste, window and
 screenshot keys are written the way Commodities want it, like `control shift v` or
 `lcommand f5`; leave one empty to have none. **Speed**: choose a slower one when a

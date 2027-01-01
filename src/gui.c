@@ -20,7 +20,8 @@ static struct TextAttr *font;
 static struct TextAttr topaz = { (STRPTR)"topaz.font", 8, 0, FPF_ROMFONT };
 static Prefs ed;                                 /* what the window shows */
 static char status[160];
-static STRPTR lbut[4], lspeed[4];
+static STRPTR lbut[4], lpaste[5], lspeed[4];
+static BOOL tight;                               /* low rows, for a screen of 200 lines */
 
 static LONG fw(const char *s)
 {
@@ -55,16 +56,17 @@ static struct Gadget *mk(struct Gadget *prev, ULONG kind, const char *label, UWO
 static BOOL layout(LONG bl, LONG bt, LONG *w, LONG *h)
 {
     static const LONG qmsg[Q_COUNT] = { MSG_Q_CTRL, MSG_Q_SHIFT, MSG_Q_ALT, MSG_Q_LAMIGA, MSG_Q_RAMIGA };
+    static const LONG mmsg[MODE_COUNT] = { MSG_L_TEXT, MSG_L_PICTURE, MSG_L_PASTEBUT };
     static const LONG bmsg[4] = { MSG_SAVE, MSG_USE, MSG_CANCEL, MSG_QUIT };
-    LONG fh = font->ta_YSize, gh = fh + 6, rh = max2(gh, CHECKBOX_HEIGHT) + 3, gap = 8;
+    LONG fh = font->ta_YSize, gh = fh + (tight ? 4 : 6), rh = max2(gh, CHECKBOX_HEIGHT) + 3, gap = 8;
     LONG lw, cw = CHECKBOX_WIDTH, bw, x, y, i, m, total, sw, right;
     struct Gadget *g;
 
-    lw = max2(fw(GS(MSG_L_TEXT)), fw(GS(MSG_L_PICTURE)));
+    lw = max2(fw(GS(MSG_L_TEXT)), max2(fw(GS(MSG_L_PICTURE)), fw(GS(MSG_L_PASTEBUT))));
     lw = max2(lw, max2(fw(GS(MSG_L_DRAWER)), max2(fw(GS(MSG_L_PASTE)), max2(fw(GS(MSG_L_POP)), fw(GS(MSG_L_SHOT)))))) + gap;
     for (i = 0; i < Q_COUNT; i++) cw = max2(cw, fw(GS(qmsg[i])));
     cw += gap;
-    for (bw = 0, i = 0; i < 3; i++) bw = max2(bw, fw(lbut[i]));
+    for (bw = 0, i = 0; i < 4; i++) bw = max2(bw, fw(lpaste[i]));
     for (sw = 0, i = 0; i < 3; i++) sw = max2(sw, fw(lspeed[i]));
     bw = max2(bw + 36, fw(GS(MSG_H_BUTTON)));
     sw += 36;
@@ -83,12 +85,12 @@ static BOOL layout(LONG bl, LONG bt, LONG *w, LONG *h)
     g = mk(g, TEXT_KIND, NULL, 0, 0, x + lw + cw * Q_COUNT, y, bw, fh + 2, GTTX_Text, (ULONG)GS(MSG_H_BUTTON), 0, 0);
     y += fh + 4;
     for (m = 0; m < MODE_COUNT; m++, y += rh) {
-        g = mk(g, TEXT_KIND, NULL, 0, 0, x, y + (rh - 3 - fh) / 2, lw, fh + 2, GTTX_Text, (ULONG)GS(m ? MSG_L_PICTURE : MSG_L_TEXT), 0, 0);
+        g = mk(g, TEXT_KIND, NULL, 0, 0, x, y + (rh - 3 - fh) / 2, lw, fh + 2, GTTX_Text, (ULONG)GS(mmsg[m]), 0, 0);
         for (i = 0; i < Q_COUNT; i++)
             g = gq[m][i] = mk(g, CHECKBOX_KIND, NULL, (UWORD)(G_QUAL + m * Q_COUNT + i), 0, x + lw + cw * i, y + (rh - 3 - CHECKBOX_HEIGHT) / 2,
                               CHECKBOX_WIDTH, CHECKBOX_HEIGHT, GTCB_Checked, (ed.qual[m] >> i) & 1, 0, 0);
         g = gbut[m] = mk(g, CYCLE_KIND, NULL, (UWORD)(G_BUT + m), 0, x + lw + cw * Q_COUNT, y, bw, gh,
-                         GTCY_Labels, (ULONG)lbut, GTCY_Active, ed.button[m]);
+                         GTCY_Labels, (ULONG)(m == MODE_PASTE ? lpaste : lbut), GTCY_Active, ed.button[m]);
     }
     y += 4;
     i = fw("...") + 16;
@@ -168,16 +170,19 @@ BOOL gui_open(void)
     if (win) { WindowToFront(win); ActivateWindow(win); return TRUE; }
     ed = prefs;
     lbut[0] = GS(MSG_B_LEFT); lbut[1] = GS(MSG_B_MIDDLE); lbut[2] = GS(MSG_B_RIGHT); lbut[3] = NULL;
+    for (i = 0; i < 3; i++) lpaste[i] = lbut[i];
+    lpaste[3] = GS(MSG_B_OFF); lpaste[4] = NULL;
     lspeed[0] = GS(MSG_SP_FAST); lspeed[1] = GS(MSG_SP_NORMAL); lspeed[2] = GS(MSG_SP_SLOW); lspeed[3] = NULL;
     if (!status[0]) str_copy(status, GS(MSG_ST_READY), sizeof(status));
     if (!(scr = LockPubScreen(NULL))) return FALSE;
     vi = GetVisualInfoA(scr, NULL);
     bt = scr->WBorTop + scr->Font->ta_YSize + 1;
     /* the screen's font, or topaz 8 when that gets too big for the screen */
-    for (tries = 0; vi && tries < 2; tries++) {
+    for (tries = 0; vi && tries < 3; tries++) {
+        tight = tries == 2;
         font = tries ? &topaz : scr->Font;
         if (layout(scr->WBorLeft, bt, &w, &h) &&
-            (tries || (w + scr->WBorLeft + scr->WBorRight <= scr->Width && h + bt + scr->WBorBottom <= scr->Height))) break;
+            (tries == 2 || (w + scr->WBorLeft + scr->WBorRight <= scr->Width && h + bt + scr->WBorBottom <= scr->Height))) break;
         FreeGadgets(glist);
         glist = NULL;
     }
@@ -246,9 +251,10 @@ static BOOL take(BOOL permanent)
     for (m = 0; m < MODE_COUNT; m++) {
         ed.qual[m] = 0;
         for (i = 0; i < Q_COUNT; i++) if (gq[m][i]->Flags & GFLG_SELECTED) ed.qual[m] |= (UBYTE)(1 << i);
-        if (!ed.qual[m] && ed.button[m] != BUT_MIDDLE) { gui_error(GS(MSG_ERR_NOQUAL)); return FALSE; }
+        if (!ed.qual[m] && ed.button[m] != BUT_MIDDLE && ed.button[m] != BUT_OFF) { gui_error(GS(MSG_ERR_NOQUAL)); return FALSE; }
     }
-    if (ed.qual[0] == ed.qual[1] && ed.button[0] == ed.button[1]) { gui_error(GS(MSG_ERR_SAME)); return FALSE; }
+    for (m = 0; m < MODE_COUNT; m++) for (i = 0; i < m; i++)
+        if (ed.qual[m] == ed.qual[i] && ed.button[m] == ed.button[i]) { gui_error(GS(MSG_ERR_SAME)); return FALSE; }
     ed.ask = (gask->Flags & GFLG_SELECTED) != 0;
     str_copy(ed.drawer, str(gdrawer), sizeof(ed.drawer));
     str_copy(ed.pastekey, str(gpaste), sizeof(ed.pastekey));
@@ -295,7 +301,7 @@ void gui_events(void)
                 code = mi->NextSelect;
             }
         } else if (cl == IDCMP_GADGETUP) switch (id) {
-            case G_BUT: case G_BUT + 1: ed.button[id - G_BUT] = (UBYTE)code; break;
+            case G_BUT: case G_BUT + 1: case G_BUT + 2: ed.button[id - G_BUT] = (UBYTE)code; break;
             case G_SPEED:  ed.speed = (UBYTE)code; break;
             case G_PICK:   gui_ask_drawer(); break;
             case G_SAVE:   hide = take(TRUE); break;

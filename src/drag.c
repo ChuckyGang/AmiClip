@@ -13,6 +13,7 @@ struct Library *LayersBase;
 
 static BOOL shown;                               /* the frame is on the screen */
 static WORD fx0, fy0, fx1, fy1;
+static BOOL flash;                               /* show what was read: fx0.. */
 
 #define CLICK 3                                  /* a drag shorter than this is a click */
 
@@ -43,6 +44,34 @@ static void frame(struct Screen *s)
             if (fx1 > fx0) RectFill(&rp, fx1, fy0 + 1, fx1, fy1 - 1);
         }
         WaitBlit();
+    }
+    Permit();
+}
+
+/* Inverts what was read, for a moment.  With the layers locked nobody draws
+ * there meanwhile, so nothing of it stays behind.  Only for after a drag. */
+static void highlight(struct Screen *s)
+{
+    struct RastPort rp;
+    BOOL ok;
+    Forbid();
+    ok = screen_valid(s);
+    if (ok) {
+        LockLayers(&s->LayerInfo);               /* may wait, and then others run */
+        ok = screen_valid(s);
+    }
+    if (ok) {
+        InitRastPort(&rp);
+        rp.BitMap = s->RastPort.BitMap;
+        SetDrMd(&rp, COMPLEMENT);
+        RectFill(&rp, fx0, fy0, fx1, fy1);
+        WaitBlit();
+        Delay(10);
+        if (screen_valid(s)) {
+            RectFill(&rp, fx0, fy0, fx1, fy1);
+            WaitBlit();
+            UnlockLayers(&s->LayerInfo);
+        }
     }
     Permit();
 }
@@ -299,8 +328,12 @@ static void do_text(struct Screen *s, LONG x0, LONG y0, LONG x1, LONG y1, BOOL c
         TIMEIT("  end");
     }
     under_free(&u);
-    if (t && len) copied(t, len);
-    else {
+    if (t && len) {
+        copied(t, len);
+        fx0 = (WORD)clamp(gx0 + im.wx0, sw); fx1 = (WORD)clamp(gx0 + im.wx1, sw);
+        fy0 = (WORD)clamp(gy0 + im.wy0, sh);     fy1 = (WORD)clamp(gy0 + im.wy1, sh);
+        flash = TRUE;
+    } else {
         gui_status(GS(err ? err : MSG_ST_NOTEXT));
         DisplayBeep(NULL);
     }
@@ -413,4 +446,8 @@ void drag_signal(void)
     }
     drag.state = ST_IDLE;
     drag.busy = FALSE;
+    if (flash) {                                 /* a new drag may start meanwhile */
+        flash = FALSE;
+        highlight(s);
+    }
 }

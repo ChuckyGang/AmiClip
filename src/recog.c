@@ -13,7 +13,7 @@
 typedef struct {
     UBYTE ch, w;                                 /* w: columns with ink, from first to last */
     BYTE  lead;                                  /* from the pen position to the first of them */
-    UBYTE weak;                                  /* a dot or a dash: may be anything */
+    UBYTE weak;                                  /* a dot, dash or quote: may be a part of anything */
     UWORD ink, col;                              /* pixels; first column in RFont.a/b */
     WORD  adv, next;                             /* to the next pen position; hash chain */
     UBYTE same[3];                               /* other characters that look like this */
@@ -123,7 +123,7 @@ static RFont *font_make(struct TextFont *tf, UWORD smear)
         g->lead = (BYTE)((krn ? krn[i] : 0) + (LONG)first);
         g->adv = (WORD)(spc ? spc[i] + (krn ? krn[i] : 0) : tf->tf_XSize);
         for (y = 0, x = 0; x < 32; x++) { y += (rows >> x) & 1; y += (rowsb >> x) & 1; }
-        g->weak = ink < 6 || w < 3 || y < 3;
+        g->weak = ink < 6 || w < 3 || y < (r->h + 4) / 3;
         g->next = r->hash[k];
         r->hash[k] = (WORD)r->n;
         /* what the trimmed columns left behind */
@@ -522,6 +522,43 @@ static BOOL explained(Work *k)
 
 static LONG pen_x(Work *k, const Match *m) { return m->x - k->f[m->font]->g[m->g].lead; }
 
+static BOOL at_pointer(Work *k, const Match *m)
+{
+    const Image *im = k->im;
+    LONG p = pen_x(k, m);
+    return im->rx0 >= p - 1 && im->rx0 <= p + k->f[m->font]->g[m->g].adv && im->ry0 >= m->y && im->ry0 < m->y + k->f[m->font]->h;
+}
+
+/* For a click: is the word at the pointer read, every pixel of it?  The word
+ * ends where there is nothing for the width of a space. */
+static BOOL word_read(Work *k)
+{
+    const Image *im = k->im;
+    const Match *m = NULL;
+    const RFont *r;
+    const Glyph *g;
+    LONG x, y, d, gap;
+    ULONG i;
+    UBYTE c;
+    for (i = 0; i < k->nm; i++) if (k->m[i].line != 0xffff && at_pointer(k, &k->m[i])) { m = &k->m[i]; break; }
+    if (!m) return FALSE;
+    r = k->f[m->font]; g = &r->g[m->g];
+    for (y = 0; y < r->h; y++)                   /* its colour, from its first column */
+        if (y < 32 ? r->a[g->col] & (0x80000000UL >> y) : r->b[g->col] & (0x80000000UL >> (y - 32))) break;
+    c = im->pix[(ULONG)(m->y + y) * im->w + m->x];
+    for (d = -1; d <= 1; d += 2)
+        for (gap = 0, x = m->x; x >= 0 && x < im->w && gap <= r->space; x += d) {
+            gap++;
+            for (y = m->y; y < m->y + r->h; y++) {
+                ULONG o = (ULONG)y * im->w + x;
+                if (im->pix[o] != c) continue;
+                if (!(k->occ[o >> 3] & (0x80 >> (o & 7)))) return FALSE;
+                gap = 0;
+            }
+        }
+    return TRUE;
+}
+
 static char *assemble(Work *k, ULONG *outlen, LONG *err)
 {
     Image *im = k->im;
@@ -561,10 +598,7 @@ static char *assemble(Work *k, ULONG *outlen, LONG *err)
         LONG at = -1;
         ULONG a, b;
         for (i = 0; i < kept; i++) {
-            Match *m = &k->m[ix[i]];
-            RFont *r = k->f[m->font];
-            LONG p = pen_x(k, m);
-            if (im->rx0 >= p - 1 && im->rx0 <= p + r->g[m->g].adv && im->ry0 >= m->y && im->ry0 < m->y + r->h) { at = (LONG)i; break; }
+            if (at_pointer(k, &k->m[ix[i]])) { at = (LONG)i; break; }
         }
         if (at < 0) { kept = 0; goto text; }
         for (a = b = (ULONG)at; a > 0; a--) {
@@ -582,6 +616,15 @@ static char *assemble(Work *k, ULONG *outlen, LONG *err)
     }
 text:
     if (!kept) goto done;
+    for (i = 0; i < kept; i++) {                 /* where they are, to show it */
+        const Match *m = &k->m[ix[i]];
+        const RFont *r = k->f[m->font];
+        LONG x0 = pen_x(k, m), x1 = x0 + r->g[m->g].adv - 1, y1 = m->y + r->h - 1;
+        if (!i || x0 < im->wx0) im->wx0 = (WORD)x0;
+        if (!i || m->y < im->wy0) im->wy0 = m->y;
+        if (!i || x1 > im->wx1) im->wx1 = (WORD)x1;
+        if (!i || y1 > im->wy1) im->wy1 = (WORD)y1;
+    }
     for (i = 0; i < kept; i++) { LONG p = pen_x(k, &k->m[ix[i]]); if (p < minx) minx = p; }
 
     /* Twice: count, then write. */
@@ -676,7 +719,7 @@ char *recog(Image *im, struct TextFont **font, LONG nfonts, ULONG *len, LONG *er
                 for (i = 0; i < own; i++) k.f[nfonts + i] = font_make(font[i], font[i]->tf_BoldSmear ? font[i]->tf_BoldSmear : 1);
             } else { from = step - 2; to = from + 1; k.f[from] = font_make(font[from], 0); }
             ok = pass(&k, from, to, step < own) && accept(&k);
-            if (ok) all = explained(&k);
+            if (ok) all = im->word ? word_read(&k) : explained(&k);
             TIMEIT("  step");
         }
         if (!ok) *err = MSG_ERR_MEMORY;

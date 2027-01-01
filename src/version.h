@@ -1,8 +1,8 @@
 #ifndef VERSION_H
 #define VERSION_H
 
-#define AMICLIP_VERNUM   "0.1"
-#define AMICLIP_VERDATE  "29.12.2026"      /* dd.mm.yyyy, update with VERNUM */
+#define AMICLIP_VERNUM   "0.2"
+#define AMICLIP_VERDATE  "01.01.2027"      /* dd.mm.yyyy, update with VERNUM */
 #define AMICLIP_VERSION  "V" AMICLIP_VERNUM
 #define AMICLIP_VERTITLE "AmiClip " AMICLIP_VERSION
 #define AMICLIP_URL      "https://github.com/ChuckyGang/AmiClip"

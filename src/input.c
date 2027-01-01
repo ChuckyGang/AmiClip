@@ -33,38 +33,66 @@ static struct Screen *screen_here(void)
     return NULL;
 }
 
+/* What does this button start?  MODE_COUNT: none. */
+static LONG mode_of(const struct InputEvent *ie)
+{
+    LONG m;
+    UWORD down;
+    UBYTE q = quals(ie->ie_Qualifier);
+    if (ie->ie_Class != IECLASS_RAWMOUSE) return MODE_COUNT;
+    if (ie->ie_Code == IECODE_LBUTTON) down = BUT_LEFT;
+    else if (ie->ie_Code == IECODE_RBUTTON) down = BUT_RIGHT;
+    else if (ie->ie_Code == IECODE_MBUTTON) down = BUT_MIDDLE;
+    else return MODE_COUNT;
+    for (m = 0; m < MODE_COUNT; m++) if (prefs.button[m] == down && prefs.qual[m] == q) break;
+    return m;
+}
+
 static __attribute__((used)) void action(CxMsg *msg, CxObj *obj)
 {
     struct InputEvent *ie;
-    UWORD down;
+    static UBYTE eaten;                          /* the window did not see this button go down */
+    static BOOL paste;                           /* and it was for a paste */
     LONG m;
     (void)obj;
-    if (CxMsgType(msg) != CXM_IEVENT || drag.state == ST_DONE) return;
+    if (CxMsgType(msg) != CXM_IEVENT) return;
     ie = (struct InputEvent *)CxMsgData(msg);
     if (!ie) return;
+    if (eaten && ie->ie_Class == IECLASS_RAWMOUSE && ie->ie_Code == (eaten | IECODE_UP_PREFIX)) {
+        eaten = 0;
+        DisposeCxMsg(msg);
+        if (paste && drag.state != ST_DRAG) {
+            drag.paste = TRUE;                   /* a drag that is being read comes first */
+            Signal(drag.task, drag.sig);
+        }
+        paste = FALSE;
+        return;
+    }
+    m = mode_of(ie);
+    if (m == MODE_PASTE && drag.state != ST_DRAG && drag.state != ST_EAT) {
+        eaten = (UBYTE)ie->ie_Code;
+        paste = TRUE;
+        DisposeCxMsg(msg);
+        return;
+    }
+    /* Still at work on the last one: the window must not get this drag, a
+     * console would mark its own text. */
+    if (drag.state == ST_DONE || (drag.state == ST_IDLE && drag.busy)) {
+        if (m < MODE_COUNT) { eaten = (UBYTE)ie->ie_Code; paste = FALSE; DisposeCxMsg(msg); }
+        return;
+    }
 
     if (drag.state == ST_IDLE) {
-        UBYTE q;
-        if (ie->ie_Class != IECLASS_RAWMOUSE || drag.busy) return;
-        if (ie->ie_Code == IECODE_LBUTTON) down = BUT_LEFT;
-        else if (ie->ie_Code == IECODE_RBUTTON) down = BUT_RIGHT;
-        else if (ie->ie_Code == IECODE_MBUTTON) down = BUT_MIDDLE;
-        else return;
-        q = quals(ie->ie_Qualifier);
-        for (m = 0; m < MODE_COUNT; m++)
-            if (prefs.button[m] == down && prefs.qual[m] == q) {
-                struct Screen *s = screen_here();
-                if (!s) return;
-                drag.scr = s;
-                drag.sx = drag.ex = s->MouseX;
-                drag.sy = drag.ey = s->MouseY;
-                drag.mode = (UBYTE)m;
-                drag.button = (UBYTE)ie->ie_Code;
-                drag.state = ST_DRAG;
-                Signal(drag.task, drag.sig);
-                DisposeCxMsg(msg);
-                return;
-            }
+        struct Screen *s;
+        if (m == MODE_COUNT || !(s = screen_here())) return;
+        drag.scr = s;
+        drag.sx = drag.ex = s->MouseX;
+        drag.sy = drag.ey = s->MouseY;
+        drag.mode = (UBYTE)m;
+        drag.button = (UBYTE)ie->ie_Code;
+        drag.state = ST_DRAG;
+        Signal(drag.task, drag.sig);
+        DisposeCxMsg(msg);
         return;
     }
 

@@ -25,7 +25,7 @@ WHAT IT DOES
   - Reads every bitmap font in memory, proportional ones too, also bold and
     underlined.
   - Works on native screens and on graphics cards, up to truecolour.
-  - Pastes into everything that takes keys.
+  - Pastes into everything that takes keys, with a hotkey or a mouse button.
   - Saves a part of the screen, a window or the screen as an IFF picture;
     a hotkey saves the whole screen.
   - Keys, mouse button and hotkeys can be chosen in a window.
@@ -51,6 +51,11 @@ SOURCE AND BUG REPORTS
 
 HISTORY
 
+ 0.2  Paste with a mouse button (Ctrl and the right button; can be changed or
+      turned off).  What was read lights up for a moment.  Fixed: pasting
+      lost characters in KingCON windows; a click did not read a word in
+      another font than the window's; keys or a drag could slip through to
+      the window; a stray character from the line above.
  0.1  First version.
 
 

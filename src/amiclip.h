@@ -47,8 +47,8 @@ void  tag(struct TagItem *t, ULONG id, ULONG data);
 #define Q_RAMIGA 16
 #define Q_COUNT  5
 
-enum { BUT_LEFT, BUT_MIDDLE, BUT_RIGHT };
-enum { MODE_TEXT, MODE_PICTURE, MODE_COUNT };
+enum { BUT_LEFT, BUT_MIDDLE, BUT_RIGHT, BUT_OFF };            /* off: only for paste */
+enum { MODE_TEXT, MODE_PICTURE, MODE_PASTE, MODE_COUNT };    /* paste: a click, no drag */
 
 typedef struct {
     UBYTE qual[MODE_COUNT];                      /* Q_... */
@@ -68,6 +68,7 @@ enum { ST_IDLE, ST_DRAG, ST_DONE, ST_EAT };
 
 typedef struct {
     volatile UBYTE state, mode, busy, button;
+    volatile UBYTE paste;                        /* the paste button was clicked */
     struct Screen *volatile scr;
     volatile WORD sx, sy, ex, ey;                /* on that screen */
     struct Task *task;
@@ -111,6 +112,7 @@ typedef struct {
     WORD   ninks;
     WORD   rx0, ry0, rx1, ry1;                   /* the wanted part, inclusive */
     BOOL   word;                                 /* only the word at rx0, ry0 */
+    WORD   wx0, wy0, wx1, wy1;                   /* filled in: where the text found is */
 } Image;
 
 char *recog(Image *im, struct TextFont **font, LONG nfonts, ULONG *len, LONG *err);

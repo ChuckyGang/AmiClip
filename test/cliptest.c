@@ -177,8 +177,18 @@ static void suite(void)
     check("four lines with indent", "if (x == 1) {\n    return 10;\n}\n\nint y; /* z */");
     clip(TRUE, "-none-", 0); drag_to(40 + 7 * 8, 34, 40 + 10 * 8 - 2, 30, IEQUALIFIER_CONTROL);
     check("a part of a line", "= 1");
+    /* nothing of the lines above and below, as in a Shell */
+    clear(0); put(a, 0, 1, 40, 30, "3.SYS:> dir"); put(a, 0, 1, 40, 38, "AmiBackup-Scheduler"); put(a, 0, 1, 40, 46, "Hello from the console");
+    clip(TRUE, "-none-", 0); drag_to(38, 41, 40 + 19 * 8, 42, IEQUALIFIER_CONTROL);
+    check("one line of a Shell", "AmiBackup-Scheduler");
+    clear(0); put(a, 0, 1, 72, 38, "return 10;");
     clip(TRUE, "-none-", 0); drag_to(40 + 9 * 8, 42, 40 + 9 * 8, 42, IEQUALIFIER_CONTROL);
-    check("click on a word", "return");
+    check("click on a word", "return"); Delay(25);           /* it is highlighted */
+    if (b != a) {                                /* not the window's font, like an icon's name */
+        clear(0); put(b, 0, 1, 40, 30, "one AmiBackup-Scheduler two"); SetFont(win->RPort, a);
+        clip(TRUE, "-none-", 0); drag_to(tx + tw / 2, 30 + b->tf_Baseline - 2, tx + tw / 2, 30 + b->tf_Baseline - 2, IEQUALIFIER_CONTROL);
+        check("click on a word in another font", "AmiBackup-Scheduler"); Delay(25);           /* it is highlighted */
+    }
 
     /* two fonts, two colours, in a box like a gadget has */
     clear(0);
@@ -206,6 +216,9 @@ static void suite(void)
       ActivateGadget(&sg, win, NULL); Delay(10);
       event(IECLASS_RAWKEY, 0x34, IEQUALIFIER_CONTROL | IEQUALIFIER_LSHIFT); event(IECLASS_RAWKEY, 0x34 | 0x80, 0); Delay(100);
       if (!strcmp((char *)sbuf, p)) { good++; say("ok    paste\n"); } else { bad++; say("FAIL  paste: [%s]\n", sbuf); }
+      sbuf[0] = 0; si.BufferPos = si.DispPos = 0; RefreshGList(&sg, win, NULL, 1); ActivateGadget(&sg, win, NULL); Delay(10);
+      event(IECLASS_RAWMOUSE, IECODE_RBUTTON, IEQUALIFIER_CONTROL | IEQUALIFIER_RBUTTON); event(IECLASS_RAWMOUSE, IECODE_RBUTTON | IECODE_UP_PREFIX, IEQUALIFIER_CONTROL); Delay(100);
+      if (!strcmp((char *)sbuf, p)) { good++; say("ok    paste with the mouse\n"); } else { bad++; say("FAIL  paste with the mouse: [%s]\n", sbuf); }
       event(IECLASS_RAWKEY, 0x44, 0); Delay(5); }
     RemoveGadget(win, &sg);
 
